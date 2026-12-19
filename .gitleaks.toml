@@ -1,0 +1,33 @@
+# Secret scanning rules (used by the "Secrets" GitHub Actions check).
+# Default gitleaks rules + passwords written directly in code.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "hardcoded-password"
+description = "Password written directly in code"
+regex = '''(?i)\b[\w$]*(?:password|passwd|pwd|_pass)["']?\s*(?:=>|=|:)\s*["']([^"'\s]{6,})["']'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["pass", "pwd"]
+[[rules.allowlists]]
+regexes = ['''(?i)^(your[_-]?|change[_-]?me|example|placeholder|password|secret|dummy|test[_-]?only|xxx+|\*+)''']
+
+[[rules]]
+id = "credentials-in-connect-call"
+description = "Login passed directly to a mail or database connection"
+regex = '''(?i)(?:imap_open|mysqli_connect|new\s+mysqli|new\s+PDO)\s*\([^)]*?,\s*["'][^"']+["']\s*,\s*["']([^"']{6,})["']'''
+secretGroup = 1
+keywords = ["imap_open", "mysqli", "pdo"]
+
+[[allowlists]]
+description = "Templates and generated files"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''\.example\.(php|js|json)$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)(dist|build)/''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)\.chainlit/translations/''',
+]
